@@ -1,0 +1,24 @@
+# core (text normalization, metrics, statistics, corpus pipeline)
+numpy>=1.26
+pandas>=2.0
+soundfile>=0.12
+scipy>=1.10
+pyyaml>=6.0
+rapidfuzz>=3.0
+huggingface_hub>=0.24
+datasets[audio]>=2.20,<4.0
+matplotlib>=3.8
+pytest
+
+# speech models (GPU recommended)
+torch>=2.2
+torchaudio>=2.2
+transformers>=4.40        # ASR (Kotib/uzbek_stt_v1), WavLM speaker similarity, MMS-TTS
+faster-whisper>=1.0       # corpus alignment
+ctc-forced-aligner        # MMS forced alignment (uzb)
+resemblyzer>=0.1.3        # speaker check
+silero-vad>=5.0           # VAD (optional; energy VAD otherwise)
+
+# training, installed separately in their own environments (see script docstrings)
+# F5-TTS:  https://github.com/SWivid/F5-TTS
+# VITS:    coqui-tts==0.28.0  (https://github.com/idiap/coqui-ai-TTS)

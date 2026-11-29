@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper below."
+title: "Data Requirements for Low-Resource Uzbek Speech Synthesis (code and results)"
+authors:
+  - family-names: Khujayarov
+    given-names: "I. Sh."
+    affiliation: "Muhammad al-Khwarizmi Tashkent University of Information Technologies"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Data Requirements for Low-Resource Uzbek Speech Synthesis: Transfer Learning From a Pre-Trained Flow-Matching Model Versus End-to-End Training From Scratch"
+  authors:
+    - family-names: Khujayarov
+      given-names: "I. Sh."
+  journal: "Under review"
+  year: 2026

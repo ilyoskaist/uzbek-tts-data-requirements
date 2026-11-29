@@ -1,0 +1,7 @@
+Comparison,ΔMOS,p (Mann–Whitney),p (Bonferroni),Sig.
+gt vs f5,+0.47,0.0001,0.0007,yes
+gt vs mms,+0.30,0.0561,0.3366,no
+gt vs vits,+0.43,0.0005,0.0029,yes
+f5 vs mms,-0.17,0.1145,0.6870,no
+f5 vs vits,-0.04,0.8201,1.0000,no
+mms vs vits,+0.13,0.2066,1.0000,no

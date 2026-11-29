@@ -1,0 +1,21 @@
+# data, audio and models are never committed (voice licence)
+work/
+testset_200/
+listening_set/
+natijalar/
+paper/eval*/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.pth
+*.pt
+*.safetensors
+*.ckpt
+*.onnx
+key_private.csv
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
