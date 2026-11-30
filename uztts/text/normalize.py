@@ -165,6 +165,10 @@ def normalize_text(
         text = cyrillic_to_latin(text)
     else:
         text = fix_latin_artifacts(text)
+        if transliterate and _CYR_RE.search(text):
+            # aralash matn: lotin matn ichidagi kirill so'zlar ham o'giriladi (avval ular tashlab yuborilardi)
+            text = re.sub(r"[\w\u0400-\u04ff]*[\u0400-\u04ff][\w\u0400-\u04ff]*",
+                          lambda m: cyrillic_to_latin(m.group(0)), text)
     text = text.replace("\u00a0", " ").replace("\t", " ")
     # Qo'shtirnoqlarni bitta turga keltirish (“ ” „ « » -> ")
     text = re.sub("[\u201c\u201d\u201e\u00ab\u00bb]", '"', text)

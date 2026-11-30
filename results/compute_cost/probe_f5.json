@@ -1,0 +1,18 @@
+{
+ "system": "F5-TTS",
+ "batch_frames": 9600,
+ "dataset": "uzbek_feruza",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "torch": "2.9.0+cu128",
+ "warm_steps": 30,
+ "timed_steps": 300,
+ "step_s": 0.1936,
+ "mem_alloc_gb": 16.59,
+ "mem_reserved_gb": 17.82,
+ "flop_steps": 20,
+ "flops_per_update": 15429332235059.2,
+ "flops_min": 14311268188160,
+ "flops_max": 16983563698176,
+ "frames_per_update": 8871.166666666666,
+ "flops_per_padded_frame": 1721312876.9435835
+}

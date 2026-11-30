@@ -1,0 +1,26 @@
+{
+ "F5-TTS": {
+  "n": 200,
+  "rtf": 0.0509,
+  "ms_per_audio_s": 50.9,
+  "latency_median_ms": 539,
+  "latency_p95_ms": 707,
+  "audio_mean_s": 10.86
+ },
+ "VITS": {
+  "n": 200,
+  "rtf": 0.0027,
+  "ms_per_audio_s": 2.7,
+  "latency_median_ms": 26,
+  "latency_p95_ms": 31,
+  "audio_mean_s": 9.69
+ },
+ "MMS-TTS": {
+  "n": 200,
+  "rtf": 0.004,
+  "ms_per_audio_s": 4.0,
+  "latency_median_ms": 24,
+  "latency_p95_ms": 28,
+  "audio_mean_s": 5.95
+ }
+}

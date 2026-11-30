@@ -23,9 +23,30 @@ test with 19 native speakers.
 * With **one hour** of speech, fine-tuned F5-TTS reaches CER 1.96 ± 0.48 % and WER 8.24 ± 0.76 % (three random subsets).
   VITS needs at least 2.5 hours and is significantly less intelligible than F5-TTS at every data size.
 * The three systems do not differ significantly in naturalness; all are rated below the recordings.
+* **Equal updates are not equal compute** (see [Computational cost](#computational-cost)): with the same update budget,
+  fine-tuning F5-TTS takes 1.5× less GPU time than training VITS but 1.8× more FLOPs, and it relies on a pre-training
+  run of roughly 190 fine-tuning runs. At inference VITS is 19× faster.
 * **Evaluation pitfall:** the default `do_trim_silence` post-processing of Coqui TTS `Synthesizer.tts` cuts the
   waveform at the first pause longer than ~0.8 s. It truncated 1.3 % of our VITS outputs and inflated one model's CER
   from 2.40 % to 28.62 %. `paper/evaluate_vits.py` disables it (see `--coqui-trim`).
+
+## Computational cost
+
+Measured on one NVIDIA RTX 5090 (bf16). GPU time comes from the TensorBoard logs (interruptions > 10 min excluded,
+periodic evaluation included); peak memory and FLOPs from short runs of the real training code with PyTorch memory
+statistics and `FlopCounterMode` (forward + backward, VITS including the discriminator update).
+
+| Stage | Updates | GPU time, h | s/update | Peak memory, GB (allocated / reserved) | Training FLOPs | Synthesis, ms per 1 s audio / per sentence |
+|---|---|---|---|---|---|---|
+| F5-TTS fine-tuning (per subset, 1–30 h) | 227,200 | 12.6 (12.5–12.8) | 0.20 | 16.6 / 17.8 | 3.5 × 10¹⁸ | 50.9 / 539 |
+| VITS from scratch (per subset, to 200k) | 200,000 | 18.7 (17.8–19.8) | 0.34 | 11.6 / 27.9 | 1.9 × 10¹⁸ | 2.7 / 26 |
+| VITS from scratch, main 30 h model | 804,189 | 74.9 | 0.34 | 11.6 / 27.9 | 7.7 × 10¹⁸ | 2.7 / 26 |
+| F5-TTS pre-training (by its authors, estimate) | 1,250,000 | – | – | – | ≈ 6.6 × 10²⁰ | – |
+| MMS-TTS (public model) | – | – | – | – | – | 4.0 / 24 |
+
+The pre-training estimate multiplies the measured FLOPs per mel frame by the published F5-TTS v1 configuration
+(8 GPUs × 38,400 frames, 1.25 M updates). Training all models of the study took about 274 GPU-hours. Per-run times
+and the raw measurements are in `results/compute_cost/`.
 
 ## Repository layout
 
@@ -35,7 +56,7 @@ test with 19 native speakers.
 | `uztts/audio`, `uztts/pipeline` | corpus construction: VAD, alignment, quality filters (SNR, flat-top clipping), packaging |
 | `scripts/` | corpus export, nested subsets, F5-TTS fine-tuning and VITS training, synthesis, listening-test builder and analysis |
 | `paper/` | evaluation (CER/WER with an Uzbek ASR model, speaker similarity, UTMOS, RTF), bootstrap statistics, figures, error analysis |
-| `results/` | summary tables, per-utterance metrics (numbers only, no text), anonymized listening-test ratings |
+| `results/` | summary tables, per-utterance metrics (numbers only, no text), anonymized listening-test ratings, compute measurements |
 | `data/test_ids.txt` | IDs of the 200 FeruzaSpeech test utterances |
 | `tests/` | unit tests |
 
@@ -63,10 +84,14 @@ python paper/data_size_results.py --vits-eval-dir paper/eval_size_notrim
 
 # 3) statistics from the released per-utterance results
 python paper/seed_repeats.py --hours 1
+python paper/mos_stats.py --dir results/listening_test
+
+# 4) computational cost: GPU time from the training logs, then memory and FLOPs (GPU must be idle, ~15 min)
+bash scripts/measure_compute.sh time && bash scripts/measure_compute.sh probe && bash scripts/measure_compute.sh table
 ```
 
 The nested subsets are deterministic: `make_subsets.py` with seed 0 reproduces the 1–20 h subsets of the paper, and seeds 1 and 2 (`--seed 1 --suffix _s1`) the two additional one-hour subsets. Exact commands for each step are given in the docstring at the top of every script. Training used one NVIDIA RTX
-5090 (32 GB); F5-TTS fine-tuning takes about 13 h and VITS about 19 h per 200k steps.
+5090 (32 GB); F5-TTS fine-tuning takes about 12.6 GPU-hours per run and VITS about 18.7 GPU-hours per 200k steps.
 
 ## Listening test
 

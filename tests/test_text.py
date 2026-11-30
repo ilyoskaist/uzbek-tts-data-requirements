@@ -34,3 +34,9 @@ def test_feruza_style_text():
     assert normalize_text("“Salom”, — dedi. «Ha» \"\"yiqitdi\"\"") == '"Salom", — dedi. "Ha" "yiqitdi"'
     assert normalize_text("$410 ming AQSh dollari, $5") == "toʻrt yuz oʻn ming A Q Sh dollari, besh dollar"
     assert normalize_text("edi..") == "edi…"
+
+
+def test_mixed_script_text_keeps_cyrillic_words():
+    from uztts.text.normalize import normalize_text
+    out = normalize_text("Bugun bayram bo'ladi. Ўзбекистон чой.")
+    assert "zbekiston" in out and "choy" in out

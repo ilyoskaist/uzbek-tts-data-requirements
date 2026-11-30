@@ -1,0 +1,16 @@
+{
+ "system": "VITS",
+ "batch": 32,
+ "data": "work/vits",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "torch": "2.8.0+cu128",
+ "warm_steps": 30,
+ "timed_steps": 300,
+ "step_s": 0.444,
+ "mem_alloc_gb": 11.57,
+ "mem_reserved_gb": 27.93,
+ "flop_steps": 20,
+ "flops_per_update": 9524061336166.4,
+ "flops_min": 9374465282048,
+ "flops_max": 9660537009152
+}

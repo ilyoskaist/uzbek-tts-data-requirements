@@ -1,0 +1,5 @@
+Stage,Updates,"GPU time, h",s/update (logs),"Peak memory allocated, GB",Training FLOPs,ms per 1 s of audio
+F5-TTS fine-tuning,"227,200","12.6 (12.5–12.8), n=6",0.200,16.6,3.5e18,50.9
+VITS from scratch (subsets),"200,000","18.7 (17.8–19.8), n=6",0.337,11.6,1.9e18,2.7
+"VITS from scratch (30 h, main)","804,189",74.9,0.335,11.6,7.7e18,2.7
+"F5-TTS pre-training (published config, estimate)","1,250,000",--,--,--,6.6e20,--

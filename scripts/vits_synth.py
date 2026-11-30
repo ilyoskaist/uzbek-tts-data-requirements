@@ -45,8 +45,22 @@ def find_checkpoint(run_dir, which):
     sys.exit(f"checkpoint {which} topilmadi; bor qadamlar: {sorted(found)}")
 
 
+VOCAB = None   # modelning belgilar lug'ati (main() da config'dan o'qiladi)
+
+
 def prepare(raw):
-    return [vits_text(f5_text(s)) for s in split_sentences(normalize_text(raw))]
+    """Matn -> model kirishi. Lug'atda yangi alifbo harflari (ö ğ ş ç) bo'lsa, matn yangi lotinga o'tkaziladi
+    (eski lotin, yangi lotin va kirill kirish ham qabul qilinadi) va lug'atda yo'q belgilar tashlanadi."""
+    sents = [vits_text(f5_text(s)) for s in split_sentences(normalize_text(raw))]
+    if VOCAB and any(c in VOCAB for c in "öğşç"):
+        import re
+        from uztts.text.alphabet import to_new_latin
+        out = []
+        for t in sents:
+            t = re.sub(r"[-–—]", " ", to_new_latin(t).lower())
+            out.append(" ".join("".join(c for c in t if c in VOCAB or c == " ").split()))
+        return [t for t in out if t]
+    return sents
 
 
 def main(argv=None):
@@ -82,6 +96,10 @@ def main(argv=None):
     except AttributeError:
         syn.tts_config.audio["do_trim_silence"] = False
     sr = syn.output_sample_rate
+    global VOCAB
+    ch = syn.tts_config.characters
+    VOCAB = set(ch.characters or "") | set(ch.punctuations or "")
+    print(f"[synth] lug'at: {''.join(sorted(VOCAB))!r}")
 
     def say(sentences):
         parts, gap = [], np.zeros(int(a.pause * sr), dtype=np.float32)
