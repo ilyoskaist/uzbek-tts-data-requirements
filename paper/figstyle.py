@@ -14,7 +14,7 @@ C = {
     "sky": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442", "black": "#000000",
     "gray": "#7F7F7F", "light": "#D9D9D9",
 }
-SINGLE = 3.5      # dyuym — bir ustunli maqola kengligi (IEEE/Interspeech)
+SINGLE = 3.5      # dyuym — bir ustunli maqola kengligi
 DOUBLE = 7.16     # dyuym — ikki ustunli kenglik
 
 

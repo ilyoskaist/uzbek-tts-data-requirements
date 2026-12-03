@@ -93,7 +93,7 @@ new_to_old_latin("Özbekiston, ğalaba, şahar, çoy")                  # "Oʻzb
 | `uztts/audio`, `uztts/pipeline` | corpus construction: VAD, alignment, quality filters (SNR, flat-top clipping), packaging |
 | `scripts/` | corpus export, nested subsets, F5-TTS fine-tuning and VITS training, synthesis, listening-test builder and analysis |
 | `paper/` | evaluation (CER/WER with an Uzbek ASR model, speaker similarity, UTMOS, RTF), bootstrap statistics, figures, error analysis |
-| `results/` | summary tables, per-utterance metrics (numbers only, no text), anonymized listening-test ratings, compute measurements |
+| `results/` | summary tables, per-utterance metrics (numbers only, no text), anonymized listening-test ratings, compute measurements, data-size tables (`results/data_size/`) |
 | `data/test_ids.txt` | IDs of the 200 FeruzaSpeech test utterances |
 | `tests/` | unit tests |
 
@@ -118,6 +118,7 @@ python scripts/export_vits.py --f5 work/f5 --out work/vits            # VITS (LJ
 python scripts/make_subsets.py --f5 work/f5 --vits work/vits --hours 1,2.5,5,10,20
 bash scripts/run_data_size.sh && bash scripts/eval_data_size.sh && bash scripts/eval_vits_notrim.sh
 python paper/data_size_results.py --vits-eval-dir paper/eval_size_notrim
+python paper/make_paper_figures.py      # figures of the paper from results/data_size/
 
 # 3) statistics from the released per-utterance results
 python paper/seed_repeats.py --hours 1

@@ -1,8 +1,10 @@
-"""IEEE Access maqolasi uchun rasmlar (bir ustun 3,5 dyuym, ikki ustun 7,16 dyuym).
+"""Figures of the TALLIP paper (data size, learning curves, study design).
 
-  python paper/ieee_access/make_figures.py
-Kirish: paper/ieee_access/data/table_data_size.csv, table_data_size_steps.csv (data_size_results.py natijasi,
-        VITS — kesishsiz qayta baholash). Natija: paper/ieee_access/figures/*.pdf, *.png
+  python paper/make_paper_figures.py
+  FIG_W=5.5 FIG_FS=1.3 FIG_HS=1.25 python paper/make_paper_figures.py     # TALLIP (acmsmall) format
+Input: results/data_size/table_data_size.csv, table_data_size_steps.csv, table_seed_repeats_1h.csv
+       (output of paper/data_size_results.py and paper/seed_repeats.py; VITS re-evaluated without silence trimming).
+Output: paper/figures/*.pdf, *.png
 """
 from __future__ import annotations
 
@@ -18,7 +20,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA, OUT = os.path.join(HERE, "data"), os.path.join(HERE, "figures")
+DATA = os.path.join(HERE, "..", "results", "data_size")
+OUT = os.path.join(HERE, "figures")
 # boshqa jurnal formati uchun (masalan TALLIP): FIG_W — kenglik (dyuym), FIG_FS — shrift ko'paytuvchisi,
 # FIG_HS — balandlik ko'paytuvchisi, FIG_OUT — natija papkasi
 W = float(os.environ.get("FIG_W", "7.16"))

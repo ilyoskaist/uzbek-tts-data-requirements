@@ -1,13 +1,12 @@
-"""Maʼlumot hajmi tajribasining jadvali va grafigi (eval_data_size.sh natijalaridan).
+"""Maʼlumot hajmi tajribasining jadvali (eval_data_size.sh natijalaridan); rasmlar — paper/make_paper_figures.py.
 
-  python paper/data_size_results.py --out paper/figures_size [--lang en|ru] [--step 200000]
+  python paper/data_size_results.py [--step 200000]    # jadvallar: paper/figures_size/tables/ (nashrdagi nusxasi: results/data_size/)
 
 Kirish:  paper/eval_size/f5_<teg>, paper/eval_size/vits_<teg> (1h ... 20h, vits_30h),
          F5 30 soat — paper/eval_kotib (asosiy baholash), hajmlar — work/f5/subsets/subsets.json
 Natija:  table_data_size.csv/.tex  — har bir hajm: F5 va VITS (σ_dp = 0) CER/WER [95% CI], SIM, UTMOS,
                                      VITS − F5 farqi (juftlashgan bootstrap)
          table_data_size_steps.csv — barcha checkpoint'lar (50k ... 200k)
-         fig5_data_size.(eps|png)  — CER va WER maʼlumot hajmiga qarab (log o'q), 95% CI bilan
 """
 from __future__ import annotations
 
@@ -25,10 +24,6 @@ from paper.combine_eval import boot_ci, boot_diff, rate  # noqa: E402
 from paper.make_figures import write_table  # noqa: E402
 
 TAGS = ["1h", "2p5h", "5h", "10h", "20h", "30h"]
-TXT = {"en": {"hours": "Training data, hours", "rec": "Recordings", "f5": "F5-TTS (fine-tuned)",
-              "vits": "VITS (from scratch)"},
-       "ru": {"hours": "Объём обучающих данных, ч", "rec": "Записи", "f5": "F5-TTS (дообучение)",
-              "vits": "VITS (с нуля)"}}
 
 
 def load(path):
@@ -63,11 +58,9 @@ def main(argv=None):
     ap.add_argument("--subsets", default="work/f5/subsets/subsets.json")
     ap.add_argument("--step", type=int, default=200000, help="asosiy taqqoslash qadami")
     ap.add_argument("--out", default="paper/figures_size")
-    ap.add_argument("--lang", choices=["en", "ru"], default="en")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     rnd = random.Random(a.seed)
-    T = TXT[a.lang]
 
     hours = {"30h": 29.95}
     if os.path.exists(a.subsets):
@@ -138,45 +131,7 @@ def main(argv=None):
     for r in table:
         print(" | ".join(r))
 
-    # --- grafik
-    import paper.pvpm.make_pvpm_figures as pf
-    pf.T, pf.DEC = pf.TXTS[a.lang], ("," if a.lang == "ru" else ".")
-    pf.FORMATS = ("eps", "png")
-    import matplotlib.pyplot as plt
-    from matplotlib.ticker import FixedLocator, FuncFormatter
-    pf.journal_style()
-    fig, axs = plt.subplots(1, 2, layout="constrained", figsize=(pf.W, 2.7))
-    gt_rows = [gt[u] for u in utts]
-    for ax, (k, lo, hi, kind) in zip(axs, ((1, 2, 3, "char"), (4, 5, 6, "word"))):
-        for m, color, marker in (("f5", pf.C["blue"], "o"), ("vits", pf.C["orange"], "s")):
-            pts = sorted(plot[m])
-            if not pts:
-                continue
-            x = np.array([p[0] for p in pts])
-            y = np.array([p[k] for p in pts])
-            err = np.array([[p[k] - p[lo] for p in pts], [p[hi] - p[k] for p in pts]])
-            ax.errorbar(x, y, yerr=err, marker=marker, ms=4.5, capsize=2.5, color=color, label=T[m])
-        ax.axhline(rate(gt_rows, kind), color=pf.C["gray"], linestyle="--", linewidth=1.0, label=T["rec"])
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        ticks = sorted({p[0] for m in plot for p in plot[m]})
-        ax.xaxis.set_major_locator(FixedLocator(ticks))
-        ax.xaxis.set_minor_locator(FixedLocator([]))
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{round(v, 1):g}".replace(".", pf.DEC)))
-        # log o'qda yarim qiymatlar ham: 1, 1.5, 2, 3, 4, 6, 8, 10, 15, 20 ...; "4×10⁰" ko'rinishidagi yozuvlarsiz
-        ys = [y for p in plot.values() for q in p for y in (q[lo], q[hi])] + [rate(gt_rows, kind)]
-        nice = [v * 10 ** e for e in (-1, 0, 1, 2) for v in (1, 1.5, 2, 3, 4, 6, 8)]
-        ax.yaxis.set_major_locator(FixedLocator([v for v in nice if min(ys) * 0.85 <= v <= max(ys) * 1.15]))
-        ax.yaxis.set_minor_locator(FixedLocator([]))
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", pf.DEC)))
-        ax.set_xlabel(T["hours"])
-        ax.set_ylabel(("CER" if kind == "char" else "WER") + ", %")
-    h, lab = axs[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="outside lower center", ncol=3, fontsize=8)
-    for ax, t in zip(axs, pf.T["panels"]):
-        ax.set_title(f"{t})", loc="left", fontweight="bold")
-    pf.save(fig, a.out, "fig5_data_size")
-
+    print("Figures: python paper/make_paper_figures.py (reads results/data_size/)")
 
 if __name__ == "__main__":
     main()
