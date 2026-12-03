@@ -48,6 +48,44 @@ The pre-training estimate multiplies the measured FLOPs per mel frame by the pub
 (8 GPUs × 38,400 frames, 1.25 M updates). Training all models of the study took about 274 GPU-hours. Per-run times
 and the raw measurements are in `results/compute_cost/`.
 
+## Uzbek-specific analysis
+
+The ASR transcripts were converted to the 2026 Latin alphabet, so that each Uzbek letter is a single character and its
+errors can be counted (`paper/error_analysis.py`).
+
+Error rate on Uzbek letters, % of occurrences:
+
+| System | ö | ğ | ş | ç | q | x | h |
+|---|---|---|---|---|---|---|---|
+| Recordings | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| F5-TTS | 0.4 | 0.0 | 0.0 | 1.3 | 0.0 | 1.2 | 0.0 |
+| VITS | 1.6 | 0.0 | 0.0 | 0.7 | 0.9 | 0.0 | 1.2 |
+| MMS-TTS | 1.2 | 7.7 | 0.4 | 1.3 | 1.8 | 2.3 | 3.0 |
+
+Word accuracy by word type, % (number of words):
+
+| System | with ö/ğ | with ş/ç | proper nouns | other |
+|---|---|---|---|---|
+| Recordings | 99.6 (246) | 98.0 (303) | 71.3 (195) | 94.8 (1210) |
+| F5-TTS | 99.6 (246) | 97.7 (303) | 72.3 (195) | 94.9 (1210) |
+| VITS | 98.0 (246) | 96.0 (303) | 69.2 (195) | 93.1 (1210) |
+| MMS-TTS | 95.5 (246) | 96.4 (303) | 64.1 (195) | 91.3 (1210) |
+
+F5-TTS reproduces the Uzbek letters almost without errors. MMS-TTS confuses the uvular and glottal fricatives (ğ, x, h).
+Proper nouns are the hardest word class for all systems, including the recordings, which points to the recogniser and to
+spelling variants rather than to synthesis. The full confusion table is `results/char_confusions.csv`. Re-running the
+analysis needs the ASR transcripts, which are not released because they contain corpus text.
+
+**2026 alphabet converter.** The text front-end maps the old Latin, the new Latin and the Cyrillic script to one
+representation (Law O'RQ-1184; in force from April 2027):
+
+```python
+from uztts.text.alphabet import to_new_latin, new_to_old_latin
+to_new_latin("O'zbekiston, g'alaba, shahar, choy, Is'hoq, ma'no")  # "Özbekiston, ğalaba, şahar, çoy, Ishoq, ma'no"
+to_new_latin("Ўзбекистон, ғалаба, шаҳар")                          # "Özbekiston, ğalaba, şahar"
+new_to_old_latin("Özbekiston, ğalaba, şahar, çoy")                  # "Oʻzbekiston, gʻalaba, shahar, choy"
+```
+
 ## Repository layout
 
 | Path | Contents |
@@ -102,7 +140,18 @@ The anonymized ratings are in `results/listening_test/`; the audio clips are not
 
 ## Citation
 
-See [CITATION.cff](CITATION.cff). Please also cite FeruzaSpeech, F5-TTS, VITS and MMS.
+The paper is under review at *ACM Transactions on Asian and Low-Resource Language Information Processing*. Until it is
+published, please cite it as below (see also [CITATION.cff](CITATION.cff)), and cite FeruzaSpeech, F5-TTS, VITS and MMS.
+
+```bibtex
+@unpublished{khujayarov2026datarequirements,
+  title  = {Data Requirements for Low-Resource {Uzbek} Speech Synthesis: Transfer Learning From a Pre-Trained
+            Flow-Matching Model Versus End-to-End Training From Scratch},
+  author = {Khujayarov, Ilyos and Ochilov, Mannon},
+  note   = {Submitted to ACM Transactions on Asian and Low-Resource Language Information Processing},
+  year   = {2026}
+}
+```
 
 ## Licence
 

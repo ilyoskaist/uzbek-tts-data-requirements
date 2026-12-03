@@ -1,6 +1,6 @@
 """TALLIP versiyasi uchun tilga xos xatolar tahlili (ASR transkriptlari bo'yicha).
 
-  python paper/tallip/error_analysis.py --out paper/tallip/data
+  python paper/error_analysis.py --out results
 
 Asosiy baholashda (paper/metrics.score_text) apostroflar olib tashlanadi, shuning uchun o'/o, g'/g chalkashliklari
 CER'da ko'rinmaydi. Bu yerda matn va gipoteza YANGI lotinga o'tkaziladi (o' -> ö, g' -> ğ, sh -> ş, ch -> ç),
