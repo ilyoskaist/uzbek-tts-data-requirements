@@ -19,6 +19,12 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator  # noqa: 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA, OUT = os.path.join(HERE, "data"), os.path.join(HERE, "figures")
+# boshqa jurnal formati uchun (masalan TALLIP): FIG_W — kenglik (dyuym), FIG_FS — shrift ko'paytuvchisi,
+# FIG_HS — balandlik ko'paytuvchisi, FIG_OUT — natija papkasi
+W = float(os.environ.get("FIG_W", "7.16"))
+FS = float(os.environ.get("FIG_FS", "1.0"))
+HS = float(os.environ.get("FIG_HS", "1.0"))
+OUT = os.environ.get("FIG_OUT", OUT)
 C = {"f5": "#0072B2", "vits": "#E69F00", "gt": "#7F7F7F", "mms": "#009E73"}
 SIZES = ["1h", "2p5h", "5h", "10h", "20h", "30h"]
 HOURS = {"1h": 1, "2p5h": 2.5, "5h": 5, "10h": 10, "20h": 20, "30h": 30}
@@ -27,8 +33,8 @@ GT = {"cer": 1.05, "wer": 6.76}
 
 def style():
     plt.rcParams.update({
-        "font.family": "DejaVu Sans", "font.size": 7.5, "axes.labelsize": 7.5, "axes.titlesize": 7.5,
-        "xtick.labelsize": 6.8, "ytick.labelsize": 6.8, "legend.fontsize": 6.6, "axes.spines.top": False,
+        "font.family": "DejaVu Sans", "font.size": 7.5 * FS, "axes.labelsize": 7.5 * FS, "axes.titlesize": 7.5 * FS,
+        "xtick.labelsize": 6.8 * FS, "ytick.labelsize": 6.8 * FS, "legend.fontsize": 6.6 * FS, "axes.spines.top": False,
         "axes.spines.right": False, "axes.linewidth": 0.6, "axes.grid": True, "grid.color": "#E6E6E6",
         "grid.linewidth": 0.45, "axes.axisbelow": True, "legend.frameon": False, "pdf.fonttype": 42,
         "ps.fonttype": 42, "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "lines.linewidth": 1.2,
@@ -59,7 +65,7 @@ def log_axis(ax, vals):
 def fig_data_size():
     rows = list(csv.DictReader(open(os.path.join(DATA, "table_data_size.csv"), encoding="utf-8")))
     x = [1, 2.5, 5, 10, 20, 30]
-    fig, axs = plt.subplots(1, 2, figsize=(7.16, 2.25), layout="constrained")
+    fig, axs = plt.subplots(1, 2, figsize=(W, 2.25 * HS), layout="constrained")
     for ax, k, lab in ((axs[0], "CER", "CER (%)"), (axs[1], "WER", "WER (%)")):
         allv = []
         for m, name, mk in (("F5", "F5-TTS (fine-tuned)", "o"), ("VITS", "VITS (from scratch)", "s")):
@@ -95,7 +101,7 @@ def fig_data_size():
 def fig_learning_curves():
     rows = list(csv.DictReader(open(os.path.join(DATA, "table_data_size_steps.csv"), encoding="utf-8")))
     cmap = plt.get_cmap("viridis")
-    fig, axs = plt.subplots(1, 2, figsize=(7.16, 2.25), layout="constrained", sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(W, 2.25 * HS), layout="constrained", sharey=True)
     allv = []
     for ax, m, title in ((axs[0], "f5", "F5-TTS (fine-tuned)"), (axs[1], "vits", r"VITS (from scratch, $\sigma_\mathrm{dp}=0$)")):
         for i, t in enumerate(SIZES):
@@ -112,13 +118,14 @@ def fig_learning_curves():
         ax.set_title(title, loc="left")
     log_axis(axs[0], allv + [GT["cer"]])
     axs[0].set_ylabel("CER (%)")
-    axs[1].text(200, GT["cer"] * 1.05, "recordings", color=C["gt"], fontsize=6.3, va="bottom", ha="right")
+    axs[1].text(200, GT["cer"] * 1.05, "recordings", color=C["gt"], fontsize=6.3 * FS, va="bottom", ha="right")
     h, lab = axs[1].get_legend_handles_labels()
-    fig.legend(h, lab, loc="outside right center", title="Data", title_fontsize=6.8)
+    fig.legend(h, lab, loc="outside right center", title="Data", title_fontsize=6.8 * FS)
     save(fig, "fig_learning_curves")
 
 
 def fig_design():
+    # sxema o'z masshtabida qoladi (matn qutilarga sig'ishi uchun); FIG_W/FIG_FS faqat grafiklarga ta'sir qiladi
     """Tajriba sxemasi: korpus -> ichma-ich to'plamlar -> ikki tizim -> bir xil baholash."""
     fig, ax = plt.subplots(figsize=(7.16, 1.9))
     ax.set_xlim(0, 100)

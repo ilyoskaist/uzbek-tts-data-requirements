@@ -1,15 +1,14 @@
-# Data Requirements for Low-Resource Uzbek Speech Synthesis
+# How Much Data Does Uzbek Speech Synthesis Need?
 
-Code and results for the paper *Data Requirements for Low-Resource Uzbek Speech Synthesis: Transfer Learning From a
-Pre-Trained Flow-Matching Model Versus End-to-End Training From Scratch* (I. Khujayarov and M. Ochilov, submitted to *ACM TALLIP*).
+Code and results for the paper *How Much Data Does Uzbek Speech Synthesis Need? Fine-Tuning F5-TTS Versus Training VITS* (I. Khujayarov and M. Ochilov, submitted to *ACM TALLIP*).
 
 We fine-tune the flow-matching model [F5-TTS](https://github.com/SWivid/F5-TTS) and train
 [VITS](https://github.com/idiap/coqui-ai-TTS) from scratch on nested subsets of 1–30 hours of single-speaker Uzbek
 speech, compare both with the public MMS-TTS model, and evaluate them with an Uzbek speech recognizer and a listening
 test with 19 native speakers.
 
-> **No audio, voices or trained models are included.** The speaker's voice is licensed and may not be redistributed.
-> See [DATA_AND_VOICE_NOTICE.md](DATA_AND_VOICE_NOTICE.md).
+> **No audio, transcripts or trained models are included.** FeruzaSpeech is used under its terms of use, which do not
+> permit redistribution of the recordings or transcripts. See [DATA_AND_VOICE_NOTICE.md](DATA_AND_VOICE_NOTICE.md).
 
 ## Main results
 
@@ -145,8 +144,7 @@ published, please cite it as below (see also [CITATION.cff](CITATION.cff)), and 
 
 ```bibtex
 @unpublished{khujayarov2026datarequirements,
-  title  = {Data Requirements for Low-Resource {Uzbek} Speech Synthesis: Transfer Learning From a Pre-Trained
-            Flow-Matching Model Versus End-to-End Training From Scratch},
+  title  = {How Much Data Does {Uzbek} Speech Synthesis Need? Fine-Tuning {F5-TTS} Versus Training {VITS}},
   author = {Khujayarov, Ilyos and Ochilov, Mannon},
   note   = {Submitted to ACM Transactions on Asian and Low-Resource Language Information Processing},
   year   = {2026}
