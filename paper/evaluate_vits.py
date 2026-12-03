@@ -12,6 +12,7 @@ vitsenv muhitida, yangi kompyuterda ishga tushiring:
   --checkpoints 200000,400000  tanlanganlari
   --max-utts 5                 tez sinov uchun
   --noise-scale-dp 0.0         davomiylik bashoratidagi tasodifiylik (o'qitishda 0.8); natija nomiga _dp0.0 qo'shiladi
+  --synth-test test_new.csv    sintez matni boshqa faylda (yangi alifboli model); baholash --test matni bilan
   --coqui-trim                 coqui Synthesizer'ning "do_trim_silence" kesishini yoqish (eski natijalarni takrorlash uchun)
 
 MUHIM: coqui Synthesizer (do_trim_silence=True) to'lqinni BIRINCHI >= 0,8 s lik pauzada kesib tashlaydi
@@ -73,6 +74,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-dir", required=True, help="train_vits.py yaratgan papka (config.json va checkpoint_*.pth)")
     ap.add_argument("--test", required=True, help="audio_file|text CSV (F5 baholashidagi bilan bir xil)")
+    ap.add_argument("--synth-test", help="sintez kirishi boshqa yozuvda bo'lsa (masalan, yangi lotin): xuddi shu gaplar, "
+                    "audio_file|text; --test dagi matn esa ASR bilan solishtirish uchun qoladi")
     ap.add_argument("--ref-wav", required=True, help="asl yozuv qatoridagi SIM uchun (F5 dagi bilan bir xil)")
     ap.add_argument("--out", default="paper/eval_vits")
     ap.add_argument("--checkpoints", default="all")
@@ -92,6 +95,13 @@ def main(argv=None):
     test = read_test(a.test)
     if a.max_utts:
         test = test[: a.max_utts]
+    synth_text = {r["utt_id"]: r["text"] for r in test}
+    if a.synth_test:
+        alt = {r["utt_id"]: r["text"] for r in read_test(a.synth_test)}
+        missing = [r["utt_id"] for r in test if r["utt_id"] not in alt]
+        if missing:
+            sys.exit(f"--synth-test da {len(missing)} gap yo'q, masalan {missing[0]}")
+        synth_text = {k: alt[k] for k in synth_text}
     cks = list_checkpoints(run_dir, a.checkpoints)
     if not cks:
         sys.exit(f"{run_dir} da checkpoint_*.pth topilmadi")
@@ -111,7 +121,7 @@ def main(argv=None):
         if a.noise_scale_dp is not None:
             syn.tts_model.inference_noise_scale_dp = a.noise_scale_dp
             name = f"{name}_dp{a.noise_scale_dp:g}"
-        syn.tts(vits_text(test[0]["text"]), split_sentences=False)   # GPU'ni qizdirish: RTF'ga kirmaydi
+        syn.tts(vits_text(synth_text[test[0]["utt_id"]]), split_sentences=False)   # GPU'ni qizdirish: RTF'ga kirmaydi
         wdir = os.path.join(a.out, "wavs", name)
         os.makedirs(wdir, exist_ok=True)
         rows = []
@@ -123,7 +133,7 @@ def main(argv=None):
                 if device == "cuda":
                     torch.cuda.synchronize()
                 t0 = time.time()
-                wav = syn.tts(vits_text(r["text"]), split_sentences=False)
+                wav = syn.tts(vits_text(synth_text[r["utt_id"]]), split_sentences=False)
                 if not a.coqui_trim:
                     wav = strip_pad(wav)
                 if device == "cuda":

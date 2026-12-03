@@ -1,7 +1,7 @@
 # Data Requirements for Low-Resource Uzbek Speech Synthesis
 
 Code and results for the paper *Data Requirements for Low-Resource Uzbek Speech Synthesis: Transfer Learning From a
-Pre-Trained Flow-Matching Model Versus End-to-End Training From Scratch* (I. Sh. Khujayarov, under review).
+Pre-Trained Flow-Matching Model Versus End-to-End Training From Scratch* (I. Khujayarov and M. Ochilov, submitted to *ACM TALLIP*).
 
 We fine-tune the flow-matching model [F5-TTS](https://github.com/SWivid/F5-TTS) and train
 [VITS](https://github.com/idiap/coqui-ai-TTS) from scratch on nested subsets of 1–30 hours of single-speaker Uzbek
