@@ -11,6 +11,7 @@ F5 muhitida (f5env), yangi kompyuterda ishga tushiring:
   --checkpoints all            pretrained + barcha model_N.pt + model_last.pt (standart)
   --checkpoints pretrained,last
   --max-utts 5                 tez sinov uchun
+  --synth-test test_cyr_frontend.csv   sintez matni boshqa faylda (alifbo varianti); baholash --test matni bilan
 
 Natija: paper/eval/summary.csv, per_utt.csv, wavs/<checkpoint>/<utt>.wav
 Qayta ishga tushirilsa, sintez qilingan fayllar qayta ishlatiladi.
@@ -200,6 +201,7 @@ def main(argv=None):
     ap.add_argument("--out", default="paper/eval")
     ap.add_argument("--checkpoints", default="all")
     ap.add_argument("--max-utts", type=int)
+    ap.add_argument("--synth-test", help="sintez kirishi boshqa faylda (xuddi shu gaplar, audio_file|text)")
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--nfe", type=int, default=32)
     ap.add_argument("--asr", default="openai/whisper-large-v3")
@@ -216,6 +218,13 @@ def main(argv=None):
     test = [r for r in read_test(a.test) if r["text"].strip() != ref_text]   # namuna gapning o'zi baholanmaydi
     if a.max_utts:
         test = test[: a.max_utts]
+    synth_text = {r["utt_id"]: r["text"] for r in test}
+    if a.synth_test:
+        alt = {r["utt_id"]: r["text"] for r in read_test(a.synth_test)}
+        missing = [u for u in synth_text if u not in alt]
+        if missing:
+            sys.exit(f"--synth-test da {len(missing)} gap yo'q, masalan {missing[0]}")
+        synth_text = {u: alt[u] for u in synth_text}
     cks = list_checkpoints(os.path.expanduser(a.ckpt_dir), a.checkpoints)
     print(f"[eval] {len(test)} gap, {len(cks)} checkpoint: {[c[0] for c in cks]}")
     os.makedirs(a.out, exist_ok=True)
@@ -243,7 +252,7 @@ def main(argv=None):
                 if device == "cuda":
                     torch.cuda.synchronize()
                 t0 = time.time()
-                tts.infer(a.ref_wav, ref_text, r["text"], file_wave=gen, seed=a.seed, nfe_step=a.nfe,
+                tts.infer(a.ref_wav, ref_text, synth_text[r["utt_id"]], file_wave=gen, seed=a.seed, nfe_step=a.nfe,
                           show_info=lambda *x, **k: None)
                 if device == "cuda":
                     torch.cuda.synchronize()

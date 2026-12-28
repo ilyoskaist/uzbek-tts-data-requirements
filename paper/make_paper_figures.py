@@ -120,7 +120,9 @@ def fig_learning_curves():
         ax.set_xlabel("Training steps (thousands)")
         ax.set_title(title, loc="left")
     log_axis(axs[0], allv + [GT["cer"]])
-    axs[0].set_ylabel("CER (%)")
+    for ax in axs:                      # TALLIP tuzatishi: ikkala panelda ham vertikal o'q yorlig'i va qiymatlari
+        ax.set_ylabel("CER (%)")
+        ax.tick_params(labelleft=True)
     axs[1].text(200, GT["cer"] * 1.05, "recordings", color=C["gt"], fontsize=6.3 * FS, va="bottom", ha="right")
     h, lab = axs[1].get_legend_handles_labels()
     fig.legend(h, lab, loc="outside right center", title="Data", title_fontsize=6.8 * FS)

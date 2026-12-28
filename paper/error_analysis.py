@@ -9,7 +9,7 @@ Natija:
   word_categories.csv  so'z turlari bo'yicha so'z aniqligi: ö/ğ li so'zlar, ş/ç li so'zlar, atoqli otlar
                        (gap boshida bo'lmagan bosh harfli so'zlar), qolgan so'zlar
   char_confusions.csv  eng ko'p uchraydigan belgilar almashinuvi (har bir tizim, asl yozuv bilan solishtirib)
-  letter_errors.csv    o'zbek harflari (ö ğ ş ç q x h) bo'yicha xatolik ulushi
+  letter_errors.csv    o'zbek harflari (ö ğ ş ç q x h) bo'yicha xatolik ulushi, qavsda xatolar/uchrashlar soni
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # PROJ (paper/ ning ota papkasi)
 sys.path.insert(0, ROOT)
 from uztts.text.alphabet import to_new_latin  # noqa: E402
 from uztts.text.normalize import normalize_text  # noqa: E402
@@ -116,7 +116,8 @@ def main(argv=None):
         wc_rows.append([name] + [f"{100 * wstat[c][0] / max(1, wstat[c][1]):.1f} ({wstat[c][1]})" for c in cats])
         for (rc, hc), n in conf.most_common(8):
             conf_rows.append([name, f"{rc}→{hc}", n])
-        let_rows.append([name] + [f"{100 * lstat[c][0] / max(1, lstat[c][1]):.1f}" for c in LETTERS])
+        let_rows.append([name] + [f"{100 * lstat[c][0] / max(1, lstat[c][1]):.1f} ({lstat[c][0]}/{lstat[c][1]})"
+                                  for c in LETTERS])
         print(f"{name:11s} so'z aniqligi: " + "  ".join(f"{c}: {x}" for c, x in zip(cats, wc_rows[-1][1:])))
         print(f"{'':11s} almashinuvlar: " + ", ".join(f"{p[1]}×{p[2]}" for p in conf_rows[-8:]))
         print(f"{'':11s} harf xatoligi %: " + "  ".join(f"{c}:{x}" for c, x in zip(LETTERS, let_rows[-1][1:])))

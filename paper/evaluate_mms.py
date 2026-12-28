@@ -43,6 +43,7 @@ def main(argv=None):
     ap.add_argument("--device", default=None, help="cuda yoki cpu (standart: bor bo'lsa cuda)")
     ap.add_argument("--noise-scale-duration", type=float, help="davomiylik shovqini (VITS σ_dp); standart: model sozlamasi")
     ap.add_argument("--max-utts", type=int)
+    ap.add_argument("--synth-test", help="sintez kirishi boshqa faylda (alifbo varianti), audio_file|text")
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--no-utmos", action="store_true")
     a = ap.parse_args(argv)
@@ -63,6 +64,10 @@ def main(argv=None):
     test = read_test(a.test)
     if a.max_utts:
         test = test[: a.max_utts]
+    synth = {r["utt_id"]: r["text"] for r in test}
+    if a.synth_test:
+        alt = {r["utt_id"]: r["text"] for r in read_test(a.synth_test)}
+        synth = {u: alt[u] for u in synth}
     unknown = collections.Counter(c for r in test for c in mms_text(r["text"]) if c not in vocab and c != " ")
     print(f"[mms] {a.model}: {sr} Hz, lug'at {len(vocab)} belgi; misol: {mms_text(test[0]['text'])[:80]}")
     if unknown:
@@ -83,7 +88,7 @@ def main(argv=None):
         gen = os.path.join(wdir, r["utt_id"] + ".wav")
         synth_s = float("nan")
         if not os.path.exists(gen):
-            inputs = tok(mms_text(r["text"]), return_tensors="pt").to(device)
+            inputs = tok(mms_text(synth[r["utt_id"]]), return_tensors="pt").to(device)
             set_seed(a.seed)
             if device == "cuda":
                 torch.cuda.synchronize()
