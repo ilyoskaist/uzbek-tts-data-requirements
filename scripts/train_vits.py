@@ -191,6 +191,15 @@ def main(argv=None):
     trainer = Trainer(targs, config, config.output_path, model=model, train_samples=train_samples,
                       eval_samples=eval_samples)
     if not a.dry_run:
+        # epoch sonini haqiqiy DataLoader bo'yicha qayta hisoblaymiz: u drop_last=False va uzunlik filtri bilan
+        # ishlaydi, shuning uchun len(train_samples) // batch_size qadam/epochni kam ko'rsatib, o'qitish
+        # max_steps dan ancha oshib ketardi (1 soatlik to'plamda 6 o'rniga 7 qadam/epoch -> ~233k qadam)
+        try:
+            spe = len(trainer.get_train_dataloader(trainer.train_samples, verbose=False))
+            trainer.config.epochs = math.ceil(a.max_steps / spe) + 1
+            print(f"[vits] haqiqiy {spe} qadam/epoch -> {trainer.config.epochs} epoch ≈ {trainer.config.epochs * spe} qadam")
+        except Exception as e:  # hisoblab bo'lmasa — eski (ortiqcha, lekin xavfsiz) epoch soni qoladi
+            print(f"[vits] qadam/epochni aniqlab bo'lmadi ({e}); {trainer.config.epochs} epoch qoldi")
         keep_milestones(trainer, a.save_step, a.keep)
     trainer.fit()
 
