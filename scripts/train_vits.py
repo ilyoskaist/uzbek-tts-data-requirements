@@ -191,16 +191,7 @@ def main(argv=None):
     trainer = Trainer(targs, config, config.output_path, model=model, train_samples=train_samples,
                       eval_samples=eval_samples)
     if not a.dry_run:
-        # epoch sonini haqiqiy DataLoader bo'yicha qayta hisoblaymiz: u drop_last=False va uzunlik filtri bilan
-        # ishlaydi, shuning uchun len(train_samples) // batch_size qadam/epochni kam ko'rsatib, o'qitish
-        # max_steps dan ancha oshib ketardi (1 soatlik to'plamda 6 o'rniga 7 qadam/epoch -> ~233k qadam)
-        try:
-            spe = len(trainer.get_train_dataloader(trainer.train_samples, verbose=False))
-            trainer.config.epochs = math.ceil(a.max_steps / spe) + 1
-            print(f"[vits] haqiqiy {spe} qadam/epoch -> {trainer.config.epochs} epoch ≈ {trainer.config.epochs * spe} qadam")
-        except Exception as e:  # hisoblab bo'lmasa — eski (ortiqcha, lekin xavfsiz) epoch soni qoladi
-            print(f"[vits] qadam/epochni aniqlab bo'lmadi ({e}); {trainer.config.epochs} epoch qoldi")
-        keep_milestones(trainer, a.save_step, a.keep)
+        keep_milestones(trainer, a.save_step, a.keep, a.max_steps)
     trainer.fit()
 
 
@@ -238,8 +229,11 @@ def drop_broken_checkpoints(run_dir):
     sys.exit("Butun checkpoint qolmadi — o'qitishni boshidan boshlang")
 
 
-def keep_milestones(trainer, every, keep):
-    """Har saqlashdan keyin: every ga karrali checkpoint'lardan oxirgi keep tasi + eng yangi 2 ta zaxira qoladi."""
+def keep_milestones(trainer, every, keep, max_steps=None):
+    """Har saqlashdan keyin: every ga karrali checkpoint'lardan oxirgi keep tasi + eng yangi 2 ta zaxira qoladi.
+
+    max_steps dagi checkpoint saqlangach o'qitish to'xtatiladi: epoch soni qadamlarni aniq bermaydi
+    (VITS sampleri epochda len(loader) dan ko'proq batch beradi, 1 soatlik to'plamda ~7.9 o'rniga 7)."""
     orig = trainer.save_checkpoint
 
     def save_checkpoint():
@@ -250,6 +244,10 @@ def keep_milestones(trainer, every, keep):
         for s in steps:
             if s not in milestones and s not in steps[-2:]:
                 os.remove(found[s])
+        if max_steps and trainer.total_steps_done >= max_steps and max_steps in checkpoints(trainer.output_path):
+            print(f"[vits] {max_steps} qadamga yetildi, checkpoint saqlandi — o'qitish tugadi", flush=True)
+            sys.stderr.flush()
+            os._exit(0)
 
     trainer.save_checkpoint = save_checkpoint
 
