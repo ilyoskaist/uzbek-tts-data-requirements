@@ -43,7 +43,6 @@ def main(argv=None):
     ap.add_argument("--out", default="paper/figures_size_v2/tables")
     a = ap.parse_args(argv)
     t = a.hours.replace(".", "p") + "h"
-    rnd = random.Random(0)
     rows = []
     for model, base in (("F5-TTS", os.path.join(a.f5_dir, f"f5_{t}")), ("VITS", os.path.join(a.vits_dir, f"vits_{t}"))):
         runs = [(0, base)] + sorted(
@@ -55,7 +54,8 @@ def main(argv=None):
                 continue
             utts = sorted(per)
             c, w = rate([per[u] for u in utts], "char"), rate([per[u] for u in utts], "word")
-            (cl, ch), (wl, wh) = boot_ci(per, utts, "char", rnd), boot_ci(per, utts, "word", rnd)
+            # har bir oraliq o'z generatori bilan (seed 0), maqoladagi boshqa oraliqlar kabi
+            (cl, ch), (wl, wh) = boot_ci(per, utts, "char", random.Random(0)), boot_ci(per, utts, "word", random.Random(0))
             vals.append((c, w))
             rows.append([model, seed, len(utts), f"{c:.2f} [{cl:.2f}, {ch:.2f}]", f"{w:.2f} [{wl:.2f}, {wh:.2f}]"])
         if len(vals) >= 2:
